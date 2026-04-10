@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrendyShop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui; }
+    .product-card { transition: all 0.3s; }
+    .product-card:hover { transform: translateY(-8px); }
+  </style>
+</head>
+<body class="bg-zinc-950 text-white">
+  <nav class="bg-black p-6 flex justify-between">
+    <h1 class="text-3xl font-bold">TrendyShop</h1>
+    <div class="flex gap-8">
+      <a href="#" class="text-lg">Shop</a>
+      <a href="#" onclick="showCart()" class="text-lg flex items-center gap-2">
+        <i class="fas fa-shopping-cart"></i> Cart (<span id="cart-count">0</span>)
+      </a>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto px-6 py-10">
+    <h2 class="text-5xl font-bold text-center mb-2">Latest Drops</h2>
+    <p class="text-zinc-400 text-center mb-12">Premium quality • Fast delivery • Best prices</p>
+    
+    <div id="products" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <!-- Products will appear here -->
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Wireless Headphones", price: 79.99, description: "Premium noise-cancelling" },
+      { id: 2, name: "Smart Watch Pro", price: 199.99, description: "Fitness tracker" },
+      { id: 3, name: "Laptop Stand", price: 29.99, description: "Ergonomic stand" },
+      { id: 4, name: "Bluetooth Speaker", price: 49.99, description: "Portable speaker" }
+    ];
+
+    let cart = [];
+
+    function loadProducts() {
+      const container = document.getElementById('products');
+      container.innerHTML = '';
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'product-card bg-zinc-900 rounded-3xl overflow-hidden';
+        card.innerHTML = `
+          <div class="h-60 bg-zinc-800 flex items-center justify-center text-6xl">🛍️</div>
+          <div class="p-6">
+            <h3 class="text-xl font-semibold">${p.name}</h3>
+            <p class="text-emerald-400 text-2xl font-bold mt-1">$${p.price}</p>
+            <p class="text-zinc-400 text-sm mt-2">${p.description}</p>
+            <button onclick="addToCart(${p.id}, '${p.name}', ${p.price})" 
+                    class="mt-6 w-full py-4 bg-white text-black font-bold rounded-2xl hover:bg-emerald-400 hover:text-white">
+              Add to Cart
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addToCart(id, name, price) {
+      cart.push({id, name, price});
+      document.getElementById('cart-count').textContent = cart.length;
+      alert(name + " added to cart!");
+    }
+
+    function showCart() {
+      alert("Cart has " + cart.length + " items. Total: $" + cart.reduce((sum, item) => sum + item.price, 0).toFixed(2));
+    }
+
+    // Start the page
+    loadProducts();
+  </script>
+</body>
+</html>  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; }
+    .product-card { transition: all 0.3s; }
+    .product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+  </style>
+</head>
+<body class="bg-zinc-950 text-white">
+  <!-- Navbar -->
+  <nav class="bg-black sticky top-0 z-50 border-b border-zinc-800">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+      <h1 class="text-3xl font-bold tracking-tight">TrendyShop</h1>
+      <div class="flex gap-8 text-lg">
+        <a href="#" class="hover:text-emerald-400">Shop</a>
+        <a href="#" onclick="showCart()" class="flex items-center gap-2 hover:text-emerald-400">
+          <i class="fas fa-shopping-cart"></i>
+          Cart (<span id="cart-count">0</span>)
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto px-6 py-10">
+    <h2 class="text-5xl font-bold text-center mb-4">Latest Drops</h2>
+    <p class="text-zinc-400 text-center mb-12">Premium quality • Fast delivery • Best prices</p>
+    <div id="products" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
+      <!-- Products appear here automatically -->
+    </div>
+  </div>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-sidebar" class="hidden fixed top-0 right-0 h-full w-96 bg-zinc-900 shadow-2xl transform translate-x-full transition-all duration-300">
+    <div class="p-6 border-b border-zinc-700 flex justify-between items-center">
+      <h3 class="text-2xl font-bold">Your Cart</h3>
+      <button onclick="hideCart()" class="text-3xl">×</button>
+    </div>
+    <div id="cart-items" class="p-6 overflow-auto" style="height: calc(100vh - 180px);"></div>
+    <div class="p-6 border-t border-zinc-700">
+      <div class="flex justify-between text-xl mb-6">
+        <span>Total</span>
+        <span id="cart-total" class="font-bold">$0.00</span>
+      </div>
+      <button onclick="checkout()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xl font-bold">Checkout Now</button>
+    </div>
+  </div>
+
+  <script>
+    let cart = [];
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('http://localhost:3000/products');
+        const products = await res.json();
+        
+        const container = document.getElementById('products');
+        container.innerHTML = '';
+        products.forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'product-card bg-zinc-900 rounded-3xl overflow-hidden';
+          card.innerHTML = `
+            <div class="h-60 bg-zinc-800 flex items-center justify-center text-6xl">🛍️</div>
+            <div class="p-6">
+              <h3 class="text-xl font-semibold">${p.name}</h3>
+              <p class="text-emerald-400 text-2xl font-bold mt-1">$${p.price}</p>
+              <p class="text-zinc-400 text-sm mt-2 line-clamp-2">${p.description}</p>
+              <button onclick="addToCart(${p.id}, '${p.name}', ${p.price})" 
+                      class="mt-6 w-full py-4 bg-white text-black font-bold rounded-2xl hover:bg-emerald-400 hover:text-white transition">
+                Add to Cart
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        document.getElementById('products').innerHTML = `<p class="text-red-400 text-center">Cannot connect to server.<br>Is the backend running?</p>`;
+      }
+    }
+
+    function addToCart(id, name, price) {
+      cart.push({id, name, price});
+      document.getElementById('cart-count').textContent = cart.length;
+      alert(`${name} added to cart! 🛒`);
+    }
+
+    function showCart() {
+      const sidebar = document.getElementById('cart-sidebar');
+      const itemsContainer = document.getElementById('cart-items');
+      itemsContainer.innerHTML = '';
+      let total = 0;
+      cart.forEach((item, index) => {
+        total += item.price;
+        const div = document.createElement('div');
+        div.className = "flex justify-between items-center mb-6";
+        div.innerHTML = `
+          <div>
+            <p class="font-medium">${item.name}</p>
+            <p class="text-emerald-400">$${item.price}</p>
+          </div>
+          <button onclick="removeFromCart(${index})" class="text-red-500 text-xl">×</button>
+        `;
+        itemsContainer.appendChild(div);
+      });
+      document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+      sidebar.classList.remove('hidden');
+      sidebar.style.transform = 'translateX(0)';
+    }
+
+    function hideCart() {
+      const sidebar = document.getElementById('cart-sidebar');
+      sidebar.style.transform = 'translateX(100%)';
+      setTimeout(() => sidebar.classList.add('hidden'), 300);
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      document.getElementById('cart-count').textContent = cart.length;
+      showCart();
+    }
+
+    function checkout() {
+      if (cart.length === 0) return alert("Cart is empty!");
+      alert("🎉 Thank you for your purchase! (This is a demo)");
+      cart = [];
+      hideCart();
+      document.getElementById('cart-count').textContent = '0';
+    }
+
+    // Load products when page opens
+    loadProducts();
+  </script>
+</body>
+</html>
